@@ -46,6 +46,7 @@ src/
     engine.ts       2D engine: movement, camera, input, rendering
     three/          3D engine, models (built in code) and scene assembly
     grid.ts         Collision and click-to-walk pathfinding
+    portraits.ts    Close-up faces shown in the dialogue box
     sprites.ts      2D artwork, drawn in code; ground tiles are reused in 3D
     types.ts
   components/

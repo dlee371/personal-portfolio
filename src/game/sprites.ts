@@ -38,12 +38,57 @@ interface RoomTheme {
 }
 
 export const roomThemes: Record<BuildingStyle, RoomTheme> = {
-  guild: { floor: "#575a60", floorLine: "#474a50", floorLight: "#63666c", wall: "#3a3b43", wallLine: "#2e2f36", trim: "#b48a3c", tiled: true },
-  bakery: { floor: "#ecdfc6", floorLine: "#d6c3a0", floorLight: "#f6ecd8", wall: "#d98f6c", wallLine: "#c57c5a", trim: "#fff4e0", tiled: true },
-  workshop: { floor: "#9a8a72", floorLine: "#857660", floorLight: "#a89980", wall: "#5f7268", wallLine: "#4f6158", trim: "#d9a441" },
-  home: { floor: "#c1925e", floorLine: "#a87b4b", floorLight: "#cd9f6b", wall: "#e6dcc3", wallLine: "#d3c7a9", trim: "#2f5d4c" },
-  library: { floor: "#8c5f44", floorLine: "#774e37", floorLight: "#996b4e", wall: "#46606a", wallLine: "#3a515a", trim: "#c9a66b" },
-  post: { floor: "#c9b391", floorLine: "#b39c78", floorLight: "#d5c1a2", wall: "#a65348", wallLine: "#92463c", trim: "#f1e4c8", tiled: true },
+  guild: {
+    floor: "#575a60",
+    floorLine: "#474a50",
+    floorLight: "#63666c",
+    wall: "#3a3b43",
+    wallLine: "#2e2f36",
+    trim: "#b48a3c",
+    tiled: true,
+  },
+  bakery: {
+    floor: "#ecdfc6",
+    floorLine: "#d6c3a0",
+    floorLight: "#f6ecd8",
+    wall: "#d98f6c",
+    wallLine: "#c57c5a",
+    trim: "#fff4e0",
+    tiled: true,
+  },
+  workshop: {
+    floor: "#9a8a72",
+    floorLine: "#857660",
+    floorLight: "#a89980",
+    wall: "#5f7268",
+    wallLine: "#4f6158",
+    trim: "#d9a441",
+  },
+  home: {
+    floor: "#c1925e",
+    floorLine: "#a87b4b",
+    floorLight: "#cd9f6b",
+    wall: "#e6dcc3",
+    wallLine: "#d3c7a9",
+    trim: "#2f5d4c",
+  },
+  library: {
+    floor: "#8c5f44",
+    floorLine: "#774e37",
+    floorLight: "#996b4e",
+    wall: "#46606a",
+    wallLine: "#3a515a",
+    trim: "#c9a66b",
+  },
+  post: {
+    floor: "#c9b391",
+    floorLine: "#b39c78",
+    floorLight: "#d5c1a2",
+    wall: "#a65348",
+    wallLine: "#92463c",
+    trim: "#f1e4c8",
+    tiled: true,
+  },
 };
 
 export function drawGround(
@@ -52,7 +97,7 @@ export function drawGround(
   tx: number,
   ty: number,
   style: "town" | BuildingStyle,
-  at: (x: number, y: number) => Ground | undefined,
+  at: (x: number, y: number) => Ground | undefined
 ) {
   const r = brush(ctx, tx * TILE, ty * TILE);
   const n = noise(tx, ty);
@@ -174,15 +219,42 @@ interface Look {
   top: string;
   topDark: string;
   pants: string;
-  hat?: "apron" | "helmet" | "cap";
+  hat?: "apron" | "helmet";
+  glasses?: boolean;
+  /** White tee showing under an open overshirt. */
+  openShirt?: boolean;
+  longHair?: boolean;
 }
 
 const looks: Record<CharacterLook, Look> = {
-  player: { hair: "#5a3a28", hairLight: "#7a5238", top: "#d9a441", topDark: "#b5832c", pants: "#3d4a5c", hat: "cap" },
-  david: { hair: "#22211f", hairLight: "#3b3936", top: "#2f5d4c", topDark: "#234739", pants: "#4a4a4a" },
+  player: {
+    hair: "#262223",
+    hairLight: "#413b3c",
+    top: "#3f6654",
+    topDark: "#345546",
+    pants: "#3a3d45",
+    glasses: true,
+    openShirt: true,
+  },
+  david: { hair: "#22211f", hairLight: "#3b3936", top: "#4c6282", topDark: "#3d5070", pants: "#3a3d45", glasses: true },
   guide: { hair: "#8c4a2f", hairLight: "#ab6241", top: "#a65348", topDark: "#863f36", pants: "#4c4338" },
-  baker: { hair: "#c9a66b", hairLight: "#dfc08a", top: "#7f97a3", topDark: "#677e89", pants: "#5b4a3b", hat: "apron" },
-  knight: { hair: "#8b9099", hairLight: "#b6bbc3", top: "#8b9099", topDark: "#6d727b", pants: "#50545c", hat: "helmet" },
+  baker: {
+    hair: "#211e22",
+    hairLight: "#413b45",
+    top: "#7f97a3",
+    topDark: "#677e89",
+    pants: "#5b4a3b",
+    hat: "apron",
+    longHair: true,
+  },
+  knight: {
+    hair: "#8b9099",
+    hairLight: "#b6bbc3",
+    top: "#8b9099",
+    topDark: "#6d727b",
+    pants: "#50545c",
+    hat: "helmet",
+  },
 };
 
 const SKIN = "#eebf95";
@@ -235,6 +307,8 @@ function drawCharacter(ctx: Ctx, look: CharacterLook, facing: Direction, step: n
   }
   if (c.hat === "apron" && facing !== "up") r("#fff4e0", 5, 11, 6, 4);
 
+  if (c.openShirt && facing === "down") r("#f1ede4", 7, 10, 2, 5);
+
   // Head
   r(INK, 3, 1, 10, 9);
   r(INK, 4, 0, 8, 1);
@@ -255,12 +329,35 @@ function drawCharacter(ctx: Ctx, look: CharacterLook, facing: Direction, step: n
       r(INK, 9, 5, 1, 2);
     }
   }
-  if (c.hat === "cap") {
-    r("#2f5d4c", 3, 0, 10, 3);
-    r("#4d8069", 5, 0, 4, 1);
-    if (facing === "down") r("#234739", 4, 3, 8, 1);
-    if (side) r("#234739", 1, 3, 7, 1);
-  } else if (c.hat === "apron") {
+  if (c.glasses && facing !== "up") {
+    // Fringe combed to one side, thin round frames, small smile
+    r(SKIN, 4, 3, 3, 3);
+    r(c.hair, 7, 4, side ? 2 : 3, 1);
+    for (const x of side ? [4] : [4, 9]) {
+      r(SKIN, x, 5, 3, 3);
+      r("#5f3a37", x + 1, 5, 1, 1);
+      r("#5f3a37", x, 6, 1, 1);
+      r("#5f3a37", x + 2, 6, 1, 1);
+      r(INK, x + 1, 6, 1, 1);
+      r(SKIN_DARK, x + 1, 7, 1, 1);
+    }
+    r("#5f3a37", 7, 6, 2, 1);
+    r("#a85a4b", side ? 5 : 7, 8, 2, 1);
+  }
+  if (c.longHair) {
+    if (facing === "up") {
+      r(INK, 3, 9, 10, 5);
+      r(c.hair, 4, 8, 8, 5);
+      r(c.hairLight, 6, 5, 1, 6);
+    } else if (side) {
+      r(c.hair, 9, 4, 3, 9);
+      r(c.hairLight, 10, 5, 1, 5);
+    } else {
+      r(c.hair, 3, 4, 2, 9);
+      r(c.hair, 11, 4, 2, 9);
+    }
+  }
+  if (c.hat === "apron") {
     r("#fff4e0", 4, -2, 8, 4);
     r("#e2d4b8", 4, 1, 8, 1);
   } else if (c.hat === "helmet") {
@@ -279,13 +376,13 @@ function drawCat(ctx: Ctx, facing: Direction, time: number) {
   const r = brush(ctx);
   const tail = Math.floor(time / 400) % 2;
   r(SHADOW, 2, 14, 12, 2);
-  r("#4b4640", 4, 9, 9, 5);
-  r("#4b4640", 13, 6 + tail, 1, 5);
-  r("#4b4640", 2, 6, 6, 5);
-  r("#4b4640", 2, 4, 1, 2);
-  r("#4b4640", 7, 4, 1, 2);
-  r("#e9c25d", 3, 7, 1, 1);
-  r("#e9c25d", 6, 7, 1, 1);
+  r("#d0823f", 4, 9, 9, 5);
+  r("#d0823f", 13, 6 + tail, 1, 5);
+  r("#d0823f", 2, 6, 6, 5);
+  r("#d0823f", 2, 4, 1, 2);
+  r("#d0823f", 7, 4, 1, 2);
+  r(INK, 3, 7, 1, 1);
+  r(INK, 6, 7, 1, 1);
   r("#f6f0dc", 4, 9, 2, 2);
   r("#f6f0dc", 4, 14, 2, 1);
   r("#f6f0dc", 10, 14, 2, 1);
@@ -568,7 +665,13 @@ const props: Record<string, PropArt> = {
       r("#7d5434", 0, 8, 16, 11);
       r("#9a6b43", 1, 10, 14, 8);
       r("#e6e1d2", 0, 2, 16, 7);
-      for (const [x, y] of [[1, 3], [6, 3], [11, 3], [3, 6], [9, 6]]) {
+      for (const [x, y] of [
+        [1, 3],
+        [6, 3],
+        [11, 3],
+        [3, 6],
+        [9, 6],
+      ]) {
         r("#a8693a", x, y, 4, 2);
         r("#5a3a28", x + 1, y);
       }
@@ -713,12 +816,60 @@ interface Facade {
 }
 
 const facades: Record<BuildingStyle, Facade> = {
-  guild: { roof: "#4a4d5c", roofDark: "#383a47", roofLight: "#5d6172", wall: "#a39c8c", wallDark: "#8a8374", trim: "#b48a3c", door: "#5e4632" },
-  bakery: { roof: "#c9714d", roofDark: "#a9583a", roofLight: "#dd8b66", wall: "#f3e6cb", wallDark: "#dbcaa7", trim: "#fff8e8", door: "#7d5434" },
-  workshop: { roof: "#7b8f86", roofDark: "#62756c", roofLight: "#95a79e", wall: "#c08c5f", wallDark: "#a5744b", trim: "#d9a441", door: "#46534d" },
-  home: { roof: "#2f5d4c", roofDark: "#234739", roofLight: "#43795f", wall: "#f1e9d6", wallDark: "#d8cdb2", trim: "#7d5434", door: "#a65348" },
-  library: { roof: "#46606a", roofDark: "#364c55", roofLight: "#5b7883", wall: "#ddd5c2", wallDark: "#c2b89f", trim: "#f8f7f4", door: "#5e4632" },
-  post: { roof: "#a65348", roofDark: "#863f36", roofLight: "#bd695d", wall: "#e8dcc0", wallDark: "#cfc09c", trim: "#46606a", door: "#46606a" },
+  guild: {
+    roof: "#4a4d5c",
+    roofDark: "#383a47",
+    roofLight: "#5d6172",
+    wall: "#a39c8c",
+    wallDark: "#8a8374",
+    trim: "#b48a3c",
+    door: "#5e4632",
+  },
+  bakery: {
+    roof: "#c9714d",
+    roofDark: "#a9583a",
+    roofLight: "#dd8b66",
+    wall: "#f3e6cb",
+    wallDark: "#dbcaa7",
+    trim: "#fff8e8",
+    door: "#7d5434",
+  },
+  workshop: {
+    roof: "#7b8f86",
+    roofDark: "#62756c",
+    roofLight: "#95a79e",
+    wall: "#c08c5f",
+    wallDark: "#a5744b",
+    trim: "#d9a441",
+    door: "#46534d",
+  },
+  home: {
+    roof: "#2f5d4c",
+    roofDark: "#234739",
+    roofLight: "#43795f",
+    wall: "#f1e9d6",
+    wallDark: "#d8cdb2",
+    trim: "#7d5434",
+    door: "#a65348",
+  },
+  library: {
+    roof: "#46606a",
+    roofDark: "#364c55",
+    roofLight: "#5b7883",
+    wall: "#ddd5c2",
+    wallDark: "#c2b89f",
+    trim: "#f8f7f4",
+    door: "#5e4632",
+  },
+  post: {
+    roof: "#a65348",
+    roofDark: "#863f36",
+    roofLight: "#bd695d",
+    wall: "#e8dcc0",
+    wallDark: "#cfc09c",
+    trim: "#46606a",
+    door: "#46606a",
+  },
 };
 
 function drawEmblem(r: Rect, style: BuildingStyle) {
@@ -844,7 +995,8 @@ function drawBuilding(ctx: Ctx, style: BuildingStyle, tilesW: number, tilesH: nu
   const windowXs = tilesW >= 9 ? [20, w - 34] : [14, w - 28];
   windowXs.forEach(drawWindow);
   if (style === "home") {
-    for (const x of windowXs) for (let i = 0; i < 4; i++) r(["#e0866a", "#e9c25d"][i % 2], x + 1 + i * 3, windowY + 12, 2, 2);
+    for (const x of windowXs)
+      for (let i = 0; i < 4; i++) r(["#e0866a", "#e9c25d"][i % 2], x + 1 + i * 3, windowY + 12, 2, 2);
   }
 
   // Door
@@ -874,7 +1026,7 @@ export function drawSmoke(ctx: Ctx, style: BuildingStyle, tilesW: number, px: nu
   const x = px + tilesW * TILE - 21;
   const y = py - ROOF_OVERHANG;
   for (let i = 0; i < 3; i++) {
-    const t = ((time / 2400 + i / 3) % 1 + 1) % 1;
+    const t = (((time / 2400 + i / 3) % 1) + 1) % 1;
     const size = 2 + Math.floor(t * 4);
     ctx.fillStyle = `rgba(250, 248, 240, ${(1 - t) * 0.6})`;
     ctx.fillRect(Math.round(x + Math.sin(t * 6 + i) * 3), Math.round(y - t * 22), size, size);
@@ -930,7 +1082,7 @@ export function drawSprite(ctx: Ctx, sprite: Sprite, px: number, py: number, pos
     case "building": {
       const { style, w, h } = sprite;
       const art = cached(`building-${style}-${w}x${h}`, w * TILE, h * TILE + ROOF_OVERHANG, (c) =>
-        drawBuilding(c, style, w, h),
+        drawBuilding(c, style, w, h)
       );
       ctx.drawImage(art, px, py - ROOF_OVERHANG);
       return;

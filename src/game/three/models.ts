@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { BuildingStyle, CharacterLook } from "../types";
+import { davidModel, davidOutfits } from "./david";
 import { Model } from "./model";
 
 /**
@@ -13,7 +14,6 @@ export type Animate = (time: number) => void;
 const WOOD = "#b98455";
 const WOOD_DARK = "#7d5434";
 const CREAM = "#fbf3df";
-const FOREST = "#2f5d4c";
 const GOLD = "#dba83c";
 const DARK = "#2b302b";
 
@@ -113,9 +113,18 @@ export function buildingModel(style: BuildingStyle, tilesW: number, tilesH: numb
   for (const side of [-1, 1]) {
     for (let i = 0; i < boards; i++) {
       const t = (i + 0.5) / boards;
-      m.box(p.roof[i % 2], w + 0.55, 0.13, length + 0.09, 0, wallH + rise * (1 - t) - 0.08 + 0.05, mid + side * run * t, {
-        rx: side * (angle - 0.07),
-      });
+      m.box(
+        p.roof[i % 2],
+        w + 0.55,
+        0.13,
+        length + 0.09,
+        0,
+        wallH + rise * (1 - t) - 0.08 + 0.05,
+        mid + side * run * t,
+        {
+          rx: side * (angle - 0.07),
+        }
+      );
     }
   }
   m.box(p.trim, w + 0.65, 0.16, 0.22, 0, wallH + rise - 0.02, mid);
@@ -148,7 +157,7 @@ export function buildingModel(style: BuildingStyle, tilesW: number, tilesH: numb
     const puffs = [0, 1, 2].map(() => {
       const puff = new THREE.Mesh(
         new THREE.IcosahedronGeometry(0.2, 0),
-        new THREE.MeshLambertMaterial({ color: "#fffaf0", transparent: true }),
+        new THREE.MeshLambertMaterial({ color: "#fffaf0", transparent: true })
       );
       group.add(puff);
       return puff;
@@ -159,7 +168,7 @@ export function buildingModel(style: BuildingStyle, tilesW: number, tilesH: numb
         puff.position.set(x + Math.sin(t * 5 + i) * 0.16, at.y + 1 + t * 1.6, at.z);
         puff.scale.setScalar(0.5 + t * 1.1);
         puff.material.opacity = (1 - t) * 0.85;
-      }),
+      })
     );
   };
 
@@ -177,12 +186,21 @@ export function buildingModel(style: BuildingStyle, tilesW: number, tilesH: numb
     }
   } else if (style === "bakery") {
     for (let i = 0; i < 12; i++) {
-      m.box(i % 2 ? "#fffaf0" : "#d2604c", w / 12, 0.08, 0.7, -w / 2 + (i + 0.5) * (w / 12), 1.42, front + 0.34, { rx: 0.42 });
+      m.box(i % 2 ? "#fffaf0" : "#d2604c", w / 12, 0.08, 0.7, -w / 2 + (i + 0.5) * (w / 12), 1.42, front + 0.34, {
+        rx: 0.42,
+      });
     }
     // A very large cookie on the roof
     const at = roofFront(0.5);
     m.peg("#c98d55", 0.78, 0.78, 0.22, 0, at.y + 0.55, at.z + 0.2, 14, { rx: Math.PI / 2 });
-    for (const [x, y] of [[-0.35, 0.2], [0.25, 0.38], [0.4, -0.15], [-0.1, -0.35], [-0.45, -0.22], [0.02, 0.04]]) {
+    for (const [x, y] of [
+      [-0.35, 0.2],
+      [0.25, 0.38],
+      [0.4, -0.15],
+      [-0.1, -0.35],
+      [-0.45, -0.22],
+      [0.02, 0.04],
+    ]) {
       m.ball("#5f3c28", 0.12, x, at.y + 0.66 + y, at.z + 0.32, [1, 1, 0.5], 0);
     }
     chimney(2.2);
@@ -212,7 +230,15 @@ export function buildingModel(style: BuildingStyle, tilesW: number, tilesH: numb
     for (const x of windowX) {
       m.box(WOOD_DARK, 0.95, 0.2, 0.26, x, 0.36, front + 0.16);
       for (let i = 0; i < 4; i++) {
-        m.ball(["#ef8f7a", "#f4cf65", "#fbf3df", "#c3a3dc"][i], 0.1, x - 0.33 + i * 0.22, 0.62, front + 0.18, undefined, 0);
+        m.ball(
+          ["#ef8f7a", "#f4cf65", "#fbf3df", "#c3a3dc"][i],
+          0.1,
+          x - 0.33 + i * 0.22,
+          0.62,
+          front + 0.18,
+          undefined,
+          0
+        );
       }
     }
     // Dormer with a round window
@@ -254,14 +280,12 @@ interface Look {
   coat: string;
   trim: string;
   legs: string;
-  extra?: "cap" | "baker" | "helmet" | "bun";
+  extra?: "baker" | "helmet" | "bun";
 }
 
-const looks: Record<CharacterLook, Look> = {
-  player: { hair: "#6b442f", coat: "#e5ab42", trim: "#c78d2b", legs: "#46566b", extra: "cap" },
-  david: { hair: "#2a2725", coat: "#357059", trim: "#285744", legs: "#55565a" },
+const looks: Record<Exclude<CharacterLook, "player" | "david">, Look> = {
   guide: { hair: "#a5573a", coat: "#c0604f", trim: "#9e4a3c", legs: "#5b5044", extra: "bun" },
-  baker: { hair: "#d3ac6c", coat: "#8aa9b8", trim: "#fffaf0", legs: "#6b5846", extra: "baker" },
+  baker: { hair: "#1f1c20", coat: "#8aa9b8", trim: "#fffaf0", legs: "#6b5846", extra: "baker" },
   knight: { hair: "#8f97a3", coat: "#a1a9b5", trim: "#7b8390", legs: "#5a606b", extra: "helmet" },
 };
 
@@ -272,14 +296,12 @@ export interface CharacterModel {
 }
 
 export function characterModel(look: CharacterLook): CharacterModel {
+  if (look === "player" || look === "david") return davidModel(davidOutfits[look]);
   const c = looks[look];
   const skin = "#f3c79f";
 
-  const body = new Model()
-    .peg(c.coat, 0.15, 0.27, 0.46, 0, 0.2, 0, 10)
-    .peg(c.trim, 0.28, 0.28, 0.07, 0, 0.18, 0, 10)
-    .ball(GOLD, 0.025, 0, 0.5, 0.2, undefined, 0)
-    .ball(GOLD, 0.025, 0, 0.38, 0.235, undefined, 0);
+  const body = new Model().peg(c.coat, 0.15, 0.27, 0.46, 0, 0.2, 0, 10).peg(c.trim, 0.28, 0.28, 0.07, 0, 0.18, 0, 10);
+  body.ball(GOLD, 0.025, 0, 0.5, 0.2, undefined, 0).ball(GOLD, 0.025, 0, 0.38, 0.235, undefined, 0);
   if (c.extra === "baker") body.box("#fffaf0", 0.3, 0.32, 0.04, 0, 0.22, 0.235, { rx: -0.22 });
 
   const head = new Model()
@@ -289,35 +311,55 @@ export function characterModel(look: CharacterLook): CharacterModel {
     .box(DARK, 0.04, 0.085, 0.03, 0.1, 0.83, 0.235)
     .ball("#eda184", 0.045, -0.165, 0.79, 0.2, [1, 0.6, 0.5], 0)
     .ball("#eda184", 0.045, 0.165, 0.79, 0.2, [1, 0.6, 0.5], 0);
-  if (c.extra === "cap") {
-    head.peg(FOREST, 0.2, 0.3, 0.17, 0, 1.02, -0.02, 10).box("#28503f", 0.36, 0.045, 0.24, 0, 1.02, 0.27);
-    head.ball(GOLD, 0.05, 0, 1.2, -0.02, undefined, 0);
-  } else if (c.extra === "baker") {
+  if (c.extra === "baker") {
+    // Long straight hair down the back, with a lock over each shoulder
+    head.box(c.hair, 0.36, 0.44, 0.11, 0, 0.46, -0.23, { rx: 0.1 }).box(c.hair, 0.24, 0.07, 0.09, 0, 0.41, -0.25);
+    head.box("#443d49", 0.05, 0.34, 0.02, -0.07, 0.54, -0.295, { rx: 0.1 });
+    for (const x of [-0.245, 0.245]) head.box(c.hair, 0.075, 0.42, 0.12, x, 0.5, 0.05);
+    for (const x of [-0.1, 0.1]) head.box(c.hair, 0.2, 0.07, 0.08, x, 0.985, 0.2, { rz: Math.sign(x) * -0.3 });
     head.peg("#fffaf0", 0.24, 0.22, 0.16, 0, 1.06, -0.02, 10).ball("#fffaf0", 0.28, 0, 1.26, -0.02, [1, 0.6, 1]);
   } else if (c.extra === "helmet") {
     head.peg("#a1a9b5", 0.2, 0.31, 0.22, 0, 1, -0.02, 10).box("#93394a", 0.07, 0.26, 0.36, 0, 1.13, -0.06);
   } else if (c.extra === "bun") {
     head.ball(c.hair, 0.13, 0, 1.24, -0.1);
-  } else {
-    head.box(c.hair, 0.34, 0.09, 0.1, 0.03, 1.0, 0.19, { rz: -0.12 });
   }
 
-  const limb = (color: string, tip: string, r: number, h: number) =>
-    new Model().peg(color, r, r, h, 0, -h, 0, 6).ball(tip, r * 1.25, 0, -h, 0.02, undefined, 0).mesh();
-  const legs = [-0.1, 0.1].map((x) => {
-    const leg = limb(c.legs, "#4a3527", 0.075, 0.2);
-    leg.position.set(x, 0.24, 0);
-    return leg;
+  const leg = () => limb(c.legs, "#4a3527", 0.075, 0.2);
+  const arm = () => limb(c.coat, skin, 0.058, 0.26);
+  return assemble({ body: body.mesh(), head: [head.mesh()], legs: [leg(), leg()], arms: [arm(), arm()], hip: 0.24 });
+}
+
+/** Rounded peg hanging down from its joint, with a hand or shoe at the end. */
+export const limb = (color: string, tip: string, r: number, h: number) =>
+  new Model()
+    .peg(color, r, r, h, 0, -h, 0, 6)
+    .ball(tip, r * 1.25, 0, -h, 0.02, undefined, 0)
+    .mesh();
+
+interface Parts {
+  body: THREE.Mesh;
+  head: THREE.Mesh[];
+  legs: THREE.Mesh[];
+  arms: THREE.Mesh[];
+  hip: number;
+}
+
+/** Joins body parts into a figure that can walk. */
+export function assemble({ body, head, legs, arms, hip }: Parts): CharacterModel {
+  legs.forEach((leg, i) => leg.position.set(i ? 0.1 : -0.1, hip, 0));
+  arms.forEach((arm, i) => {
+    arm.position.set(i ? 0.19 : -0.19, 0.6, 0);
+    arm.rotation.z = i ? 0.42 : -0.42;
   });
-  const arms = [-1, 1].map((side) => {
-    const arm = limb(c.coat, skin, 0.058, 0.26);
-    arm.position.set(side * 0.19, 0.6, 0);
-    arm.rotation.z = side * 0.42;
-    return arm;
-  });
+  // Chin up a little, so faces show from the high camera
+  const neck = new THREE.Group();
+  head.forEach((mesh) => mesh.geometry.translate(0, -0.68, 0));
+  neck.add(...head);
+  neck.position.y = 0.68;
+  neck.rotation.x = -0.3;
 
   const torso = new THREE.Group();
-  torso.add(body.mesh(), head.mesh(), ...arms);
+  torso.add(body, neck, ...arms);
   const group = new THREE.Group();
   group.add(torso, ...legs);
 
@@ -371,12 +413,14 @@ export function machineModel(tone: "live" | "building" | "info"): { group: THREE
     .box("#e9e3d3", 0.86, 0.72, 0.44, 0, 0.82, -0.1)
     .box(accent, 0.92, 0.2, 0.42, 0, 1.52, -0.13)
     .box("#c9c1ad", 0.92, 0.1, 0.72, 0, 0, 0)
-        .box("#3a3f3a", 0.74, 0.58, 0.08, 0, 0.9, 0.14, { rx: -0.55 })
+    .box("#3a3f3a", 0.74, 0.58, 0.08, 0, 0.9, 0.14, { rx: -0.55 })
     .box("#3a3f3a", 0.36, 0.05, 0.03, 0.14, 0.62, 0.33)
     .box("#fffdf6", 0.24, 0.02, 0.14, 0.14, 0.62, 0.38);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.box(j ? accent : "#7c7869", 0.07, 0.06, 0.04, -0.3 + i * 0.11, 0.66 - j * 0.11, 0.33);
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 2; j++) m.box(j ? accent : "#7c7869", 0.07, 0.06, 0.04, -0.3 + i * 0.11, 0.66 - j * 0.11, 0.33);
   if (tone === "building") {
-    for (let i = 0; i < 6; i++) m.box(i % 2 ? "#33302a" : "#f0bd3f", 0.86 / 6, 0.14, 0.03, -0.36 + i * (0.86 / 6), 0.2, 0.33);
+    for (let i = 0; i < 6; i++)
+      m.box(i % 2 ? "#33302a" : "#f0bd3f", 0.86 / 6, 0.14, 0.03, -0.36 + i * (0.86 / 6), 0.2, 0.33);
   } else m.box(accent, 0.86, 0.12, 0.03, 0, 0.2, 0.33);
 
   const canvas = document.createElement("canvas");
@@ -458,7 +502,7 @@ export const propModels: Record<string, PropModel> = {
       const drops = Array.from({ length: 14 }, () => {
         const drop = new THREE.Mesh(
           new THREE.BoxGeometry(0.075, 0.13, 0.075),
-          new THREE.MeshLambertMaterial({ color: "#d8f3f3" }),
+          new THREE.MeshLambertMaterial({ color: "#d8f3f3" })
         );
         group.add(drop);
         return drop;
@@ -484,9 +528,13 @@ export const propModels: Record<string, PropModel> = {
   },
   torch: {
     wall: true,
-    build: (m) => m.peg(WOOD_DARK, 0.06, 0.04, 0.4, 0, 1, 0.18, 6, { rx: 0.35 }).peg(GOLD, 0.11, 0.08, 0.1, 0, 1.36, 0.25, 6),
+    build: (m) =>
+      m.peg(WOOD_DARK, 0.06, 0.04, 0.4, 0, 1, 0.18, 6, { rx: 0.35 }).peg(GOLD, 0.11, 0.08, 0.1, 0, 1.36, 0.25, 6),
     animate: (group) => {
-      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 6), new THREE.MeshBasicMaterial({ color: "#ffb545" }));
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.34, 6),
+        new THREE.MeshBasicMaterial({ color: "#ffb545" })
+      );
       flame.position.set(0, 1.62, 0.25);
       group.add(flame);
       return (time) => flame.scale.set(1, 1 + Math.sin(time / 90) * 0.18, 1);
@@ -508,7 +556,9 @@ export const propModels: Record<string, PropModel> = {
   table: {
     build: (m) => {
       for (const x of [-0.36, 0.36]) for (const z of [-0.28, 0.28]) m.box(WOOD_DARK, 0.09, 0.5, 0.09, x, 0, z);
-      m.box(WOOD, 0.96, 0.09, 0.8, 0, 0.5).box(CREAM, 0.6, 0.02, 0.44, 0, 0.59).box("#93394a", 0.3, 0.03, 0.06, 0, 0.59, -0.1);
+      m.box(WOOD, 0.96, 0.09, 0.8, 0, 0.5)
+        .box(CREAM, 0.6, 0.02, 0.44, 0, 0.59)
+        .box("#93394a", 0.3, 0.03, 0.06, 0, 0.59, -0.1);
     },
   },
   crate: {
@@ -543,12 +593,20 @@ export const propModels: Record<string, PropModel> = {
     },
   },
   counter: {
-    build: (m) => m.box(WOOD, 1, 0.7, 0.66).box(WOOD_DARK, 0.84, 0.44, 0.03, 0, 0.13, 0.33).box(CREAM, 1.02, 0.1, 0.8, 0, 0.7),
+    build: (m) =>
+      m.box(WOOD, 1, 0.7, 0.66).box(WOOD_DARK, 0.84, 0.44, 0.03, 0, 0.13, 0.33).box(CREAM, 1.02, 0.1, 0.8, 0, 0.7),
   },
   cookies: {
     build: (m) => {
       m.box(WOOD, 0.9, 0.6, 0.7).box("#dfe3e4", 0.96, 0.06, 0.8, 0, 0.6);
-      for (const [x, z] of [[-0.28, -0.18], [0, -0.18], [0.28, -0.18], [-0.28, 0.16], [0, 0.16], [0.28, 0.16]]) {
+      for (const [x, z] of [
+        [-0.28, -0.18],
+        [0, -0.18],
+        [0.28, -0.18],
+        [-0.28, 0.16],
+        [0, 0.16],
+        [0.28, 0.16],
+      ]) {
         m.peg("#c98d55", 0.12, 0.12, 0.06, x, 0.66, z, 8).ball("#5f3c28", 0.03, x + 0.03, 0.73, z + 0.02, undefined, 0);
       }
     },
@@ -558,7 +616,15 @@ export const propModels: Record<string, PropModel> = {
       m.peg("#c0604f", 0.25, 0.18, 0.34, 0, 0, 0, 8);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        m.ball(i % 2 ? "#4f8a50" : "#649f59", 0.17, Math.cos(a) * 0.17, 0.56 + (i % 3) * 0.13, Math.sin(a) * 0.17, [0.8, 1.5, 0.8], 0);
+        m.ball(
+          i % 2 ? "#4f8a50" : "#649f59",
+          0.17,
+          Math.cos(a) * 0.17,
+          0.56 + (i % 3) * 0.13,
+          Math.sin(a) * 0.17,
+          [0.8, 1.5, 0.8],
+          0
+        );
       }
     },
   },
@@ -619,7 +685,15 @@ export const propModels: Record<string, PropModel> = {
         m.box(WOOD, 0.96, 0.06, 0.44, 0, s * 0.6, -0.16);
         if (s === 3) continue;
         for (let i = 0; i < 7; i++) {
-          m.box(books[(i * 5 + s * 2) % 6], 0.1, 0.36 + ((i * 3 + s) % 3) * 0.05, 0.28, -0.36 + i * 0.12, s * 0.6 + 0.06, -0.14);
+          m.box(
+            books[(i * 5 + s * 2) % 6],
+            0.1,
+            0.36 + ((i * 3 + s) % 3) * 0.05,
+            0.28,
+            -0.36 + i * 0.12,
+            s * 0.6 + 0.06,
+            -0.14
+          );
         }
       }
     },

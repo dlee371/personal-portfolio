@@ -2,11 +2,14 @@ export type Direction = "up" | "down" | "left" | "right";
 
 /** What happens when the player presses the action button on something. */
 export type Interaction =
-  | { kind: "dialogue"; speaker?: string; pages: string[] }
+  | { kind: "dialogue"; speaker?: string; portrait?: Portrait; pages: string[] }
   | { kind: "project"; slug: string }
   | { kind: "about" }
   | { kind: "skills" }
   | { kind: "contact" };
+
+/** Characters and animals with a close-up in the dialogue box. */
+export type Portrait = "david" | "guide" | "baker" | "knight" | "cat";
 
 export type Ground = "grass" | "flowers" | "path" | "plaza" | "water" | "floor" | "wall" | "mat" | "void";
 

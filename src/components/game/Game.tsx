@@ -167,6 +167,7 @@ export function Game({ view: requestedView }: { view: View }) {
         <Dialogue
           key={overlay.pages[0]}
           speaker={overlay.speaker}
+          portrait={overlay.portrait}
           pages={overlay.pages}
           instant={reducedMotion}
           onClose={close}

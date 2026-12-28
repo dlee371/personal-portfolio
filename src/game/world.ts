@@ -1,16 +1,7 @@
 import type { Project } from "@/data/projects";
 import { site } from "@/data/site";
 import type { SkillGroup } from "@/data/skills";
-import type {
-  BuildingStyle,
-  Entity,
-  GameMap,
-  Ground,
-  Interaction,
-  MapLabel,
-  Warp,
-  World,
-} from "./types";
+import type { BuildingStyle, Entity, GameMap, Ground, Interaction, MapLabel, Portrait, Warp, World } from "./types";
 
 /**
  * Projects with a building of their own, keyed by slug. Any project not listed
@@ -27,6 +18,14 @@ const TOWN_H = 28;
 const say = (speaker: string | undefined, ...pages: string[]): Interaction => ({
   kind: "dialogue",
   speaker,
+  pages,
+});
+
+/** Dialogue with a character, whose face shows beside the words. */
+const talk = (portrait: Portrait, speaker: string, ...pages: string[]): Interaction => ({
+  kind: "dialogue",
+  speaker,
+  portrait,
   pages,
 });
 
@@ -135,8 +134,26 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
       w: 9,
     },
     { id: "home", style: "home", name: "David’s House", note: "About me", detail: "About me", x: 4, y: 17, w: 7 },
-    { id: "library", style: "library", name: "Library", note: "Skills", detail: "Skills and tools", x: 14, y: 17, w: 9 },
-    { id: "post", style: "post", name: "Post Office", note: "Contact", detail: "Email, GitHub, LinkedIn", x: 26, y: 17, w: 7 },
+    {
+      id: "library",
+      style: "library",
+      name: "Library",
+      note: "Skills",
+      detail: "Skills and tools",
+      x: 14,
+      y: 17,
+      w: 9,
+    },
+    {
+      id: "post",
+      style: "post",
+      name: "Post Office",
+      note: "Contact",
+      detail: "Email, GitHub, LinkedIn",
+      x: 26,
+      y: 17,
+      w: 7,
+    },
   ];
 
   const doorOf = (id: string) => {
@@ -161,11 +178,17 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
             prop("torch", 4, 1),
             prop("torch", 6, 1),
             prop("armor", 1, 2, {
-              interaction: say(undefined, "A polished suit of armor. A small plaque reads: “Finished a real task today.”"),
+              interaction: say(
+                undefined,
+                "A polished suit of armor. A small plaque reads: “Finished a real task today.”"
+              ),
             }),
             prop("armor", 9, 2),
             prop("table", 2, 5, {
-              interaction: say(undefined, "A quest board, laid flat: “Choose an archetype. Do the deed. Grow stronger.”"),
+              interaction: say(
+                undefined,
+                "A quest board, laid flat: “Choose an archetype. Do the deed. Grow stronger.”"
+              ),
             }),
             prop("crate", 9, 6),
           ]
@@ -173,13 +196,19 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
             prop("window", 2, 1),
             prop("window", 8, 1),
             prop("oven", 1, 2, {
-              interaction: say(undefined, "Warm. A batch is due out soon. Every cookie gets checked, not just the average."),
+              interaction: say(
+                undefined,
+                "Warm. A batch is due out soon. Every cookie gets checked, not just the average."
+              ),
             }),
             prop("oven", 2, 2),
             prop("counter", 8, 2),
             prop("counter", 9, 2),
             prop("cookies", 2, 5, {
-              interaction: say(undefined, "A tray of cookies, each tagged with its iron content. They smell excellent."),
+              interaction: say(
+                undefined,
+                "A tray of cookies, each tagged with its iron content. They smell excellent."
+              ),
             }),
             prop("plant", 9, 6),
           ];
@@ -192,7 +221,7 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
         h: 7,
         exit: exitOf(project.slug),
         entities: [prop("rug", 4, 3, { w: 3, h: 2, solid: false }), machine(5, 3, project), ...decor],
-      }),
+      })
     );
   }
 
@@ -224,7 +253,7 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
           interaction: say(undefined, "Tools, half a circuit board and a cold cup of coffee. Work in progress."),
         }),
       ],
-    }),
+    })
   );
 
   rooms.push(
@@ -251,16 +280,17 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
           solid: true,
           facing: "down",
           sprite: { type: "character", look: "david" },
-          interaction: say(
+          interaction: talk(
+            "david",
             "David",
             `Hi, I’m ${name.split(" ")[0]}. Thanks for stopping by!`,
             `I studied ${education.field} at ${education.school} and graduated in ${education.graduated}.`,
             "I’m interested in full-stack development, AI, backend engineering and creative software projects. Like this town.",
-            "The computer on my desk has the short version. If you’d like to talk, the Post Office has my details.",
+            "The computer on my desk has the short version. If you’d like to talk, the Post Office has my details."
           ),
         },
       ],
-    }),
+    })
   );
 
   /* Library: one shelf per skill category, plus the full catalogue */
@@ -284,9 +314,9 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
           prop("bookshelf", shelfX[i], i < 4 ? 2 : 5, {
             interaction: say(
               `${group.category} shelf`,
-              group.skills.map((s) => (s.learning ? `${s.name} (learning)` : s.name)).join(", ") + ".",
+              group.skills.map((s) => (s.learning ? `${s.name} (learning)` : s.name)).join(", ") + "."
             ),
-          }),
+          })
         ),
         {
           id: "catalogue",
@@ -299,7 +329,7 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
         prop("plant", 0, 7),
         prop("plant", 14, 7),
       ],
-    }),
+    })
   );
 
   rooms.push(
@@ -329,7 +359,7 @@ export function createWorld(projects: Project[], skillGroups: SkillGroup[]): Wor
         prop("crate", 0, 6),
         prop("plant", 10, 6),
       ],
-    }),
+    })
   );
 
   const town = buildTown(plots, doorOf, rooms, projects.length);
@@ -355,7 +385,7 @@ function buildTown(
   plots: Plot[],
   doorOf: (id: string) => { x: number; y: number },
   rooms: GameMap[],
-  projectCount: number,
+  projectCount: number
 ): GameMap {
   const ground = grid(TOWN_W, TOWN_H, "grass");
   const entities: Entity[] = [];
@@ -402,13 +432,51 @@ function buildTown(
   for (let y = 2; y < TOWN_H - 2; y++) {
     for (const x of [0, 1, TOWN_W - 2, TOWN_W - 1]) tree(x, y);
   }
-  for (const [x, y] of [[2, 3], [12, 3], [12, 6], [24, 3], [24, 5], [34, 3], [2, 7], [34, 7], [2, 12], [2, 15], [3, 25], [34, 12], [34, 16], [12, 25], [24, 25], [2, 20], [34, 20]]) {
+  for (const [x, y] of [
+    [2, 3],
+    [12, 3],
+    [12, 6],
+    [24, 3],
+    [24, 5],
+    [34, 3],
+    [2, 7],
+    [34, 7],
+    [2, 12],
+    [2, 15],
+    [3, 25],
+    [34, 12],
+    [34, 16],
+    [12, 25],
+    [24, 25],
+    [2, 20],
+    [34, 20],
+  ]) {
     tree(x, y);
   }
 
-  for (const [x, y] of [[14, 11], [22, 11], [11, 21], [25, 21], [11, 8], [25, 8]]) entities.push(prop("lamp", x, y));
-  for (const [x, y] of [[15, 14], [21, 14]]) entities.push(prop("bench", x, y));
-  for (const [x, y] of [[5, 24], [9, 24], [15, 24], [21, 24], [27, 24], [31, 24]]) entities.push(prop("bush", x, y));
+  for (const [x, y] of [
+    [14, 11],
+    [22, 11],
+    [11, 21],
+    [25, 21],
+    [11, 8],
+    [25, 8],
+  ])
+    entities.push(prop("lamp", x, y));
+  for (const [x, y] of [
+    [15, 14],
+    [21, 14],
+  ])
+    entities.push(prop("bench", x, y));
+  for (const [x, y] of [
+    [5, 24],
+    [9, 24],
+    [15, 24],
+    [21, 24],
+    [27, 24],
+    [31, 24],
+  ])
+    entities.push(prop("bush", x, y));
 
   entities.push(
     prop("fountain", 17, 11, {
@@ -419,7 +487,7 @@ function buildTown(
     prop("sign", 16, 10, {
       interaction: say(
         "Signpost",
-        "North: Quest Hall, Workshop, Cookie Lab. South: David’s House, Library, Post Office.",
+        "North: Quest Hall, Workshop, Cookie Lab. South: David’s House, Library, Post Office."
       ),
     }),
     {
@@ -429,11 +497,12 @@ function buildTown(
       solid: true,
       facing: "left",
       sprite: { type: "character", look: "guide" },
-      interaction: say(
+      interaction: talk(
+        "guide",
         "Town guide",
         `Welcome! ${projectCount} of David’s projects live in this town.`,
         "Walk into a building, step up to the machine inside, and use it to open the project.",
-        "In a hurry? “Travel” at the top takes you straight to any building.",
+        "In a hurry? “Travel” at the top takes you straight to any building."
       ),
     },
     {
@@ -443,10 +512,11 @@ function buildTown(
       solid: true,
       facing: "up",
       sprite: { type: "character", look: "knight" },
-      interaction: say(
+      interaction: talk(
+        "knight",
         "Off-duty knight",
         "The Quest Hall? That’s LifeQuest. You finish a real task, and your hero grows stronger.",
-        "I did my laundry this morning. Glorious.",
+        "I did my laundry this morning. Glorious."
       ),
     },
     {
@@ -454,12 +524,13 @@ function buildTown(
       x: 27,
       y: 11,
       solid: true,
-      facing: "up",
+      facing: "down",
       sprite: { type: "character", look: "baker" },
-      interaction: say(
+      interaction: talk(
+        "baker",
         "Baker",
         "A batch can have a perfect average while single cookies are way off.",
-        "The machine in the Cookie Lab catches that.",
+        "The machine in the Cookie Lab catches that."
       ),
     },
     {
@@ -469,8 +540,8 @@ function buildTown(
       solid: true,
       sprite: { type: "cat" },
       wander: 2,
-      interaction: say("Cat", "Mrrp."),
-    },
+      interaction: talk("cat", "Cat", "Mrrp."),
+    }
   );
 
   return {

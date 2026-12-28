@@ -5,8 +5,8 @@ import type { Direction, EngineOptions, Entity, GameMap, TownEngine, Warp } from
 import { characterModel, type CharacterModel } from "./models";
 import { buildMapScene, type MapScene } from "./scenes";
 
-/** Lines of resolution on the short side of the screen, for a chunky early-3D look. */
-const TARGET_LINES = 400;
+/** Rough lines of resolution on the short side of the screen, for a chunky early-3D look. */
+const TARGET_LINES = 540;
 const WALK_SPEED = 4;
 const RUN_SPEED = 6.8;
 const RADIUS = 0.27;
@@ -440,7 +440,9 @@ export class Engine3D implements TownEngine {
     const { canvas } = this.options;
     const { clientWidth: width, clientHeight: height } = canvas.parentElement!;
     if (!width || !height) return;
-    const pixel = Math.max(1, Math.round(Math.min(width, height) / TARGET_LINES));
+    // Whole device pixels per drawn pixel, so the blocks stay even on any screen
+    const density = window.devicePixelRatio || 1;
+    const pixel = Math.max(1, Math.round((Math.min(width, height) * density) / TARGET_LINES)) / density;
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(Math.ceil(width / pixel), Math.ceil(height / pixel), false);
     canvas.style.width = "100%";
