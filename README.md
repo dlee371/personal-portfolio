@@ -1,36 +1,129 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# David Lee — Portfolio
 
-## Getting Started
+A developer portfolio you can walk around in. The home page is a small 3D toy village, drawn at low resolution like an early-2000s console game: each building holds a machine that opens a project, or tells you about David, his skills or how to get in touch.
 
-First, run the development server:
+- `/` — the 3D town (falls back to 2D if the browser has no WebGL)
+- `/pixel` — the same town as a 2D pixel-art game
+- `/classic` — the same content as a conventional scrolling page, for visitors in a hurry
+
+All versions read from the same files in `src/data/`, so an update shows up everywhere.
+
+## Controls
+
+| Action | Keyboard | Mouse / touch |
+| ------ | -------- | ------------- |
+| Walk   | Arrow keys or WASD (Shift to run) | Click or tap a spot, or use the on-screen pad |
+| Use a machine, talk, read | Enter, Space, Z or E | Click or tap it, or press A |
+| Close a screen | Escape | "Step away" |
+| Jump to a building | — | **Travel** button |
+
+## Technology stack
+
+| Area       | Choice                                        |
+| ---------- | --------------------------------------------- |
+| Framework  | Next.js 16 (App Router, Cache Components)     |
+| Language   | TypeScript                                    |
+| Styling    | Tailwind CSS 4                                |
+| Icons      | Lucide (plus inline GitHub / LinkedIn marks)  |
+| Game       | three.js (3D town), Canvas 2D (pixel town)    |
+| Animation  | Framer Motion on the classic site (respects reduced motion) |
+| Fonts      | Newsreader (headings), Geist and Geist Mono via `next/font` |
+| Hosting    | Vercel-compatible; the page is fully static   |
+
+## Project structure
+
+```
+src/
+  app/
+    layout.tsx      Root layout, fonts, SEO metadata, skip link
+    page.tsx        The 3D town
+    pixel/page.tsx  The 2D town
+    classic/page.tsx  The classic scrolling site
+    globals.css     Design tokens (colors, fonts) and base styles
+    icon.svg        Favicon
+  game/             Game code with no React in it
+    world.ts        Town layout, rooms, characters and their lines
+    engine.ts       2D engine: movement, camera, input, rendering
+    three/          3D engine, models (built in code) and scene assembly
+    grid.ts         Collision and click-to-walk pathfinding
+    sprites.ts      2D artwork, drawn in code; ground tiles are reused in 3D
+    types.ts
+  components/
+    game/           Game page, dialogue box, machine screens, touch pad
+    Navbar.tsx      Sticky nav, active-section highlight, mobile menu
+    Hero.tsx
+    Projects.tsx    Renders the project list
+    ProjectCard.tsx Reusable card for one project
+    About.tsx       About text, interests and background
+    Skills.tsx
+    Contact.tsx
+    Footer.tsx      Dynamic copyright year, back-to-top link
+    Section.tsx     Shared numbered section layout
+    Reveal.tsx      Scroll-in animation wrapper
+    SocialLinks.tsx GitHub / LinkedIn icon links
+    icons.tsx       Brand SVG icons
+  data/
+    site.ts         Name, education, status pill, contact links
+    projects.ts     Project list
+    skills.ts       Skills grouped by category
+  lib/
+    links.ts        Nav items and link helpers
+```
+
+## Updating content
+
+All personal content lives in `src/data/`. You should not need to touch components to update the site.
+
+- **Contact links** — fill in `links.email`, `links.github` and `links.linkedin` in `src/data/site.ts`. Empty values are never rendered as clickable links: in development they appear as a dashed "not configured" placeholder so you can see where they go; in a production build they are hidden.
+- **Status pill** — edit `status` in `src/data/site.ts`, or set `enabled: false` to hide it.
+- **Projects** — edit `src/data/projects.ts`. Each project supports `title`, `description`, `technologies`, `status` (`planned` → "Coming Soon", `in-development`, `live`, `completed`), and the optional `image`, `githubUrl` and `liveUrl`. Optional fields only appear when set. For an image, put a real screenshot in `public/projects/` and reference it as `/projects/file.png` with its width and height.
+- **Projects in the town** — new projects get a machine in the Workshop automatically. To give one its own building, add it to `ownBuildings` in `src/game/world.ts`; that also needs a new exterior in `sprites.ts` and `three/models.ts`, and a plot in the town, since the two project buildings are taken.
+- **Characters and signs** — what people say is in `src/game/world.ts`.
+- **Skills** — edit `src/data/skills.ts`. Mark anything you are still learning with `learning: true`.
+- **Site URL** — once deployed, set `url` in `src/data/site.ts` so social-sharing metadata uses absolute URLs.
+
+## Installation
+
+Requires Node.js 20.9 or newer (developed with Node 24 and npm 11).
+
+```bash
+npm install
+```
+
+## Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Checks:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx tsc --noEmit
+```
 
-## Learn More
+```bash
+npm run lint
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Build
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm start
+```
 
-## Deploy on Vercel
+`npm start` serves the production build on http://localhost:3000.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment (Vercel)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push this repository to GitHub.
+2. In Vercel, choose **Add New → Project** and import the repository. The Next.js preset is detected automatically; no environment variables are needed.
+3. Deploy, then set `url` in `src/data/site.ts` to the production URL and push again.
+
+Before deploying, make sure the contact links and project details in `src/data/` are the ones you want to publish.
