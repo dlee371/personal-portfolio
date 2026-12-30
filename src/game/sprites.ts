@@ -56,6 +56,15 @@ export const roomThemes: Record<BuildingStyle, RoomTheme> = {
     trim: "#fff4e0",
     tiled: true,
   },
+  lab: {
+    floor: "#dfe7e5",
+    floorLine: "#c3d0ce",
+    floorLight: "#eef4f2",
+    wall: "#7fa3a3",
+    wallLine: "#6a8e8f",
+    trim: "#f8f7f4",
+    tiled: true,
+  },
   workshop: {
     floor: "#9a8a72",
     floorLine: "#857660",
@@ -677,6 +686,48 @@ const props: Record<string, PropArt> = {
       }
     },
   },
+  reagents: {
+    up: 6,
+    h: 22,
+    draw: (r) => {
+      r("#7d5434", 0, 9, 16, 13);
+      r("#9a6b43", 1, 11, 14, 9);
+      r("#f1e4c8", 0, 5, 16, 5);
+      ["#2f78b0", "#d98a5c", "#9a6bb0", "#5b9f7a"].forEach((liquid, i) => {
+        r(INK, i * 4, 1, 4, 7);
+        r("#e6f3f0", 1 + i * 4, 1, 2, 6);
+        r(liquid, 1 + i * 4, 3, 2, 4);
+      });
+    },
+  },
+  robotarm: {
+    up: 12,
+    h: 28,
+    animated: true,
+    draw: (r, time) => {
+      const x = Math.round(3 + Math.sin(time / 900) * 3);
+      r("#6a8e8f", 0, 18, 16, 10);
+      r("#dfe7e5", 0, 15, 16, 4);
+      r(INK, 0, 0, 2, 16);
+      r(INK, 14, 0, 2, 16);
+      r("#d9a441", 0, 0, 16, 3);
+      r("#50545c", 2 + x, 2, 5, 6);
+      r("#c9cdd4", 4 + x, 8, 1, 5);
+      r("#2f78b0", 3, 14, 10, 2);
+    },
+  },
+  wellplate: {
+    up: 4,
+    h: 20,
+    draw: (r) => {
+      r("#7d5434", 0, 8, 16, 11);
+      r("#9a6b43", 1, 10, 14, 8);
+      r("#8aa6a6", 0, 0, 16, 9);
+      r("#f8f7f4", 1, 1, 14, 7);
+      const fill = ["#2f78b0", "#d98a5c", "#9a6bb0", "#5b9f7a", "#c3d0ce", "#c3d0ce"];
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 6; x++) r(fill[(x * 5 + y * 2) % 6], 2 + x * 2, 2 + y * 2);
+    },
+  },
   plant: {
     up: 8,
     h: 24,
@@ -834,6 +885,15 @@ const facades: Record<BuildingStyle, Facade> = {
     trim: "#fff8e8",
     door: "#7d5434",
   },
+  lab: {
+    roof: "#2f6f78",
+    roofDark: "#235760",
+    roofLight: "#4b8f97",
+    wall: "#e9efec",
+    wallDark: "#c6d2cf",
+    trim: "#ffffff",
+    door: "#235760",
+  },
   workshop: {
     roof: "#7b8f86",
     roofDark: "#62756c",
@@ -885,6 +945,15 @@ function drawEmblem(r: Rect, style: BuildingStyle) {
     r("#5a3a28", 3, 2, 2, 1);
     r("#5a3a28", 6, 4, 2, 1);
     r("#5a3a28", 3, 5, 1, 1);
+  } else if (style === "lab") {
+    // Pipette over a row of wells
+    r("#50545c", 4, 0, 2, 2);
+    r("#8b9099", 4, 2, 2, 2);
+    r("#2f78b0", 4, 4, 2, 1);
+    r("#235760", 0, 6, 10, 2);
+    r("#2f78b0", 1, 6, 2, 1);
+    r("#d98a5c", 4, 6, 2, 1);
+    r("#9a6bb0", 7, 6, 2, 1);
   } else if (style === "workshop") {
     r("#50545c", 2, 1, 6, 6);
     r("#50545c", 4, 0, 2, 8);
@@ -972,6 +1041,15 @@ function drawBuilding(ctx: Ctx, style: BuildingStyle, tilesW: number, tilesH: nu
       r("#7d2f35", x + 1, 8, 8, 14);
       r("#9c4047", x + 2, 8, 2, 14);
       r("#e9c25d", x + 4, 12, 2, 5);
+    }
+  } else if (style === "lab") {
+    // Well plates either side of the sign
+    const fill = ["#2f78b0", "#d98a5c", "#9a6bb0", "#5b9f7a", "#c6d2cf", "#c6d2cf"];
+    for (const x of [8, w - 38]) {
+      r(INK, x, 8, 30, 18);
+      r("#f8f7f4", x + 1, 9, 28, 16);
+      for (let j = 0; j < 3; j++)
+        for (let i = 0; i < 5; i++) r(fill[(i * 5 + j * 2) % 6], x + 3 + i * 5, 11 + j * 5, 3, 3);
     }
   } else if (style === "workshop") {
     for (const x of [14, w - 38]) {

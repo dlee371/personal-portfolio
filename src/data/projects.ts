@@ -49,6 +49,16 @@ export const projects: Project[] = [
     liveUrl: "https://qc-tools-chi.vercel.app/",
   },
   {
+    slug: "lab-robot-puzzle",
+    title: "Lab Robot Puzzle",
+    description:
+      "A browser puzzle game about programming a pipetting robot to fill a 96-well plate in the fewest seconds. Players plan around tip limits and contamination across eight levels, then compare their run with an optimizer’s.",
+    technologies: ["C#", ".NET 10", "Blazor WebAssembly", "SVG"],
+    status: "live",
+    githubUrl: "https://github.com/dlee371/robopuzzle",
+    liveUrl: "https://dlee371.github.io/robopuzzle/",
+  },
+  {
     slug: "ai-job-search-agent",
     title: "AI Job Search Agent",
     description:

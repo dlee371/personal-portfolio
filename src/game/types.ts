@@ -13,7 +13,7 @@ export type Portrait = "david" | "guide" | "baker" | "knight" | "cat";
 
 export type Ground = "grass" | "flowers" | "path" | "plaza" | "water" | "floor" | "wall" | "mat" | "void";
 
-export type BuildingStyle = "guild" | "bakery" | "workshop" | "home" | "library" | "post";
+export type BuildingStyle = "guild" | "bakery" | "lab" | "workshop" | "home" | "library" | "post";
 
 export type CharacterLook = "player" | "david" | "guide" | "baker" | "knight";
 

@@ -74,11 +74,15 @@ interface Palette {
 const palettes: Record<BuildingStyle, Palette> = {
   guild: { wall: "#b9b1a0", base: "#8a8374", roof: ["#50556c", "#444860"], trim: "#c79a42", door: "#6d4a32" },
   bakery: { wall: "#fbeed2", base: "#dcb98d", roof: ["#dc7f5c", "#cb6d4a"], trim: "#fffaf0", door: "#8a5a38" },
+  lab: { wall: "#eef3f0", base: "#9fb4b2", roof: ["#34808a", "#2b6f79"], trim: "#ffffff", door: "#2b6f79" },
   workshop: { wall: "#cf9a68", base: "#8d6a4b", roof: ["#7f9a90", "#70897f"], trim: "#e0ac45", door: "#4b5f57" },
   home: { wall: "#f8efdb", base: "#a59a86", roof: ["#3b745e", "#316450"], trim: "#8a5f3e", door: "#c0604f" },
   library: { wall: "#ebe3d0", base: "#b8ae98", roof: ["#55788a", "#496a7b"], trim: "#ffffff", door: "#6d4a32" },
   post: { wall: "#f3e6ca", base: "#b39d7b", roof: ["#bb5a4c", "#a94d40"], trim: "#4d7080", door: "#4d7080" },
 };
+
+/** The four reagents, then two empty wells. */
+const wellColors = ["#3b86c0", "#e39a6c", "#a87cc0", "#62ab84", "#d5dfdd", "#d5dfdd"];
 
 export interface BuildingModel {
   group: THREE.Group;
@@ -204,6 +208,28 @@ export function buildingModel(style: BuildingStyle, tilesW: number, tilesH: numb
       m.ball("#5f3c28", 0.12, x, at.y + 0.66 + y, at.z + 0.32, [1, 1, 0.5], 0);
     }
     chimney(2.2);
+  } else if (style === "lab") {
+    // A big well plate on the roof, with a pipette working its way along the top
+    const at = roofFront(0.5);
+    const z = at.z + 0.3;
+    m.box("#9fb4b2", 3, 1.5, 0.16, 0, at.y - 0.1, z).box("#ffffff", 2.8, 1.3, 0.18, 0, at.y, z + 0.02);
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 6; col++) {
+        const liquid = wellColors[(col * 5 + row * 2) % 6];
+        m.peg(liquid, 0.16, 0.16, 0.08, -1.1 + col * 0.44, at.y + 0.2 + row * 0.41, z + 0.12, 10, { rx: Math.PI / 2 });
+      }
+    }
+    for (const x of [-1.62, 1.62]) m.box("#5d6b70", 0.14, 2.5, 0.14, x, at.y - 0.3, z);
+    m.box(GOLD, 3.4, 0.14, 0.18, 0, at.y + 2.15, z);
+    const pipette = new Model()
+      .box("#5d6b70", 0.44, 0.34, 0.36, 0, 0, 0)
+      .peg("#ffffff", 0.12, 0.1, 0.3, 0, -0.3, 0, 8)
+      .peg("#3b86c0", 0.08, 0.02, 0.24, 0, -0.54, 0, 8)
+      .mesh(material);
+    group.add(pipette);
+    extras.push((time) => {
+      pipette.position.set(Math.sin(time / 1500) * 1.1, at.y + 2.02, z + 0.06);
+    });
   } else if (style === "workshop") {
     // Skylights, crates and a turning gear
     for (const x of [-2.9, 2.9]) {
@@ -608,6 +634,45 @@ export const propModels: Record<string, PropModel> = {
         [0.28, 0.16],
       ]) {
         m.peg("#c98d55", 0.12, 0.12, 0.06, x, 0.66, z, 8).ball("#5f3c28", 0.03, x + 0.03, 0.73, z + 0.02, undefined, 0);
+      }
+    },
+  },
+  reagents: {
+    build: (m) => {
+      m.box(WOOD, 1, 0.7, 0.66).box(WOOD_DARK, 0.84, 0.44, 0.03, 0, 0.13, 0.33).box(CREAM, 1.02, 0.1, 0.8, 0, 0.7);
+      wellColors.slice(0, 4).forEach((liquid, i) => {
+        const x = -0.36 + i * 0.24;
+        m.peg(liquid, 0.09, 0.09, 0.24, x, 0.8, 0, 8).peg("#eef6f5", 0.05, 0.09, 0.1, x, 1.04, 0, 8);
+        m.peg(DARK, 0.055, 0.055, 0.06, x, 1.14, 0, 8);
+      });
+    },
+  },
+  robotarm: {
+    build: (m) => {
+      m.box("#7fa3a3", 1, 0.62, 0.8).box("#eef3f0", 1.02, 0.08, 0.84, 0, 0.62);
+      for (const x of [-0.45, 0.45]) m.box("#5d6b70", 0.08, 0.95, 0.1, x, 0.7, -0.05);
+      m.box(GOLD, 1, 0.1, 0.14, 0, 1.6, -0.05).box("#ffffff", 0.7, 0.08, 0.44, 0, 0.7, 0.05);
+      for (let i = 0; i < 4; i++) m.peg(wellColors[i], 0.06, 0.06, 0.03, -0.24 + i * 0.16, 0.77, 0.08, 8);
+    },
+    animate: (group) => {
+      const head = new Model()
+        .box("#5d6b70", 0.2, 0.26, 0.2)
+        .peg("#ffffff", 0.05, 0.04, 0.2, 0, -0.2, 0, 8)
+        .peg("#3b86c0", 0.035, 0.01, 0.14, 0, -0.34, 0, 8)
+        .mesh();
+      group.add(head);
+      return (time) => {
+        head.position.set(Math.sin(time / 1100) * 0.24, 1.36 + Math.sin(time / 420) * 0.07, 0.08);
+      };
+    },
+  },
+  wellplate: {
+    build: (m) => {
+      m.box(WOOD, 0.9, 0.6, 0.7).box("#ffffff", 0.96, 0.1, 0.76, 0, 0.6);
+      for (let x = 0; x < 6; x++) {
+        for (let z = 0; z < 4; z++) {
+          m.peg(wellColors[(x * 5 + z * 2) % 6], 0.055, 0.055, 0.03, -0.375 + x * 0.15, 0.7, -0.25 + z * 0.17, 8);
+        }
       }
     },
   },
