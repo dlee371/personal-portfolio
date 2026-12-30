@@ -48,7 +48,6 @@ export const skillGroups: SkillGroup[] = [
       { name: "Git" },
       { name: "GitHub" },
       { name: "Claude Code" },
-      { name: "Docker", learning: true },
     ],
   },
 ];
