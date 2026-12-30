@@ -9,7 +9,7 @@ export const site = {
   name: "David Lee",
   role: "Software Engineer",
   /** Public URL of the deployed site, e.g. "https://davidlee.dev". Used for SEO metadata. */
-  url: "",
+  url: "https://dlee371.github.io/personal-portfolio/",
 
   education: {
     school: "Wheaton College",

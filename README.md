@@ -21,14 +21,14 @@ All versions read from the same files in `src/data/`, so an update shows up ever
 
 | Area       | Choice                                        |
 | ---------- | --------------------------------------------- |
-| Framework  | Next.js 16 (App Router, Cache Components)     |
+| Framework  | Next.js 16 (App Router)     |
 | Language   | TypeScript                                    |
 | Styling    | Tailwind CSS 4                                |
 | Icons      | Lucide (plus inline GitHub / LinkedIn marks)  |
 | Game       | three.js (3D town), Canvas 2D (pixel town)    |
 | Animation  | Framer Motion on the classic site (respects reduced motion) |
 | Fonts      | Newsreader (headings), Geist and Geist Mono via `next/font` |
-| Hosting    | Vercel-compatible; the page is fully static   |
+| Hosting    | GitHub Pages, as a static export   |
 
 ## Project structure
 
@@ -58,7 +58,7 @@ src/
     About.tsx       About text, interests and background
     Skills.tsx
     Contact.tsx
-    Footer.tsx      Dynamic copyright year, back-to-top link
+    Footer.tsx      Copyright year (set at build time), back-to-top link
     Section.tsx     Shared numbered section layout
     Reveal.tsx      Scroll-in animation wrapper
     SocialLinks.tsx GitHub / LinkedIn icon links
@@ -81,7 +81,7 @@ All personal content lives in `src/data/`. You should not need to touch componen
 - **Projects in the town** — new projects get a machine in the Workshop automatically. To give one its own building, add it to `ownBuildings` in `src/game/world.ts`; that also needs a building style (room colours and exterior in `sprites.ts`, exterior in `three/models.ts`), furniture in `decor`, and a free plot in the town.
 - **Characters and signs** — what people say is in `src/game/world.ts`.
 - **Skills** — edit `src/data/skills.ts`. Mark anything you are still learning with `learning: true`.
-- **Site URL** — once deployed, set `url` in `src/data/site.ts` so social-sharing metadata uses absolute URLs.
+- **Site URL** — set `url` in `src/data/site.ts` so social-sharing metadata uses absolute URLs.
 
 ## Installation
 
@@ -121,10 +121,10 @@ npm start
 
 `npm start` serves the production build on http://localhost:3000.
 
-## Deployment (Vercel)
+## Deployment (GitHub Pages)
 
-1. Push this repository to GitHub.
-2. In Vercel, choose **Add New → Project** and import the repository. The Next.js preset is detected automatically; no environment variables are needed.
-3. Deploy, then set `url` in `src/data/site.ts` to the production URL and push again.
+Every push to `portfolio-town` runs `.github/workflows/deploy.yml`, which lints, builds and publishes the site to https://dlee371.github.io/personal-portfolio/.
 
-Before deploying, make sure the contact links and project details in `src/data/` are the ones you want to publish.
+GitHub Pages hosts plain files under a sub-path, so the workflow sets two variables that `next.config.ts` reads: `STATIC_EXPORT=true` (write static files to `out/`) and `PAGES_BASE_PATH` (the sub-path). Without them, `npm run build` and `npm start` work as usual. Features that need a server (API routes, server actions, Cache Components) won't work in the exported site.
+
+The site also runs on Vercel without any extra settings. If its address changes, update `url` in `src/data/site.ts`.
